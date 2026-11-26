@@ -1,0 +1,313 @@
+openapi: "3.0.0"
+
+info:
+  title: Verify
+  version: 1.0.0
+  description: |
+    ## Send One-Time-Passwords (Verify API)
+
+    With the Verify API you can send SMS One-Time-Passwords and validate them.
+
+    ### Follow the steps below:
+    
+    1. Login to Quriiri and navigate to **SMS Verifications**
+    
+    2. Create a new Verification service
+    
+    3. After starting the Verification service, navigate back to **SMS Verifications**
+    
+    4. From the list, open the Verification service you just created and click on the **API info**
+    
+    5. Copy the **Send verification message** and **Check verification status** URLs and one of the API keys listed.
+    
+    Now you can send verification codes, verify codes and verify codes with external ids.
+servers:
+  - url: https://example.com/v1/app
+    description: Replace https://example.com with HTTP common API url from the UI - Message Router - Resources
+
+paths:
+  /verify/{uuid}/send/:
+    post:
+      operationId: sendVerifyCode
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      summary: Send verification code
+      description: |
+        Sends a verification code to user's mobile phone
+
+        Starting 2.11.2026 all sender ids must be either registered with Traficom or authorized in the service. Registered sender ids are case insensitive and authorized sender ids are case sensitive. A request with an unauthorized sender id is rejected with a 403 Forbidden response and no verification message is sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Sms"
+      responses:
+        '200':
+          description: Request processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    $ref: "#/components/schemas/Id"
+                  created:
+                    $ref: "#/components/schemas/Created"
+                  expires_in:
+                    $ref: "#/components/schemas/ExpiresIn"
+                required:
+                  - id
+                  - created
+                  - expires_in
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequest"
+          description: Bad request
+        '403':
+          description: |
+            Forbidden. Returned when the sender id is not allowed for the customer, or when the sender id is not
+            registered with Traficom or authorized in the service.
+        '404':
+          description: Not found
+
+  /verify/{uuid}/status/id:
+    post:
+      operationId: verifyCode
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      summary: Verify code
+      description: Verify a user submitted code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  $ref: "#/components/schemas/Id"
+                verify_code:
+                  $ref: "#/components/schemas/VerifyCode"
+              required:
+                - id
+                - verify_code
+      responses:
+        '200':
+          description: Request processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    $ref: "#/components/schemas/Id"
+                  external_id:
+                    $ref: "#/components/schemas/ExternalId"
+                  status:
+                    $ref: "#/components/schemas/Status"
+                required:
+                  - id
+                  - status
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequest"
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+  /verify/{uuid}/status/external-id:
+    post:
+      operationId: verifyCodeWithExternalId
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      summary: Verify code with external-id
+      description: Verify a user submitted code identified by external-id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                external_id:
+                  $ref: "#/components/schemas/ExternalId"
+                verify_code:
+                  $ref: "#/components/schemas/VerifyCode"
+              required:
+                - external_id
+                - verify_code
+      responses:
+        '200':
+          description: Request processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    $ref: "#/components/schemas/Id"
+                  external_id:
+                    $ref: "#/components/schemas/ExternalId"
+                  status:
+                    $ref: "#/components/schemas/Status"
+                required:
+                  - id
+                  - status
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequest"
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+
+components:
+  schemas:
+    Sms:
+      required:
+        - sms
+      type: object
+      properties:
+        sms:
+          type: object
+          properties:
+            sender:
+              $ref: "#/components/schemas/Sender"
+            destination:
+              $ref: "#/components/schemas/Destination"
+            template_id:
+              $ref: "#/components/schemas/TemplateId"
+            text:
+              $ref: "#/components/schemas/Text"
+            flash:
+              $ref: "#/components/schemas/Flash"
+          required:
+            - sender
+            - destination
+        external_id:
+          $ref: "#/components/schemas/ExternalId"
+    BadRequest:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Error"
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          description: "Error description"
+      required:
+        - message
+    Sender:
+      type: string
+      example: "Test"
+      description: "There are 3 different ways to set Sender. 1: Alphanumeric sender which can be an alphanumeric 
+      value with characters a-z, A-Z and numbers 0-9. The maximum length is 11 characters. 2: A national phone number 
+      presented in numeric format i.e. 05012345678 or 12345. The maximum length for a national sender is 15 numbers.
+      3: Phone number in international E.164 format: i.e. +3585012345678. The maximum length for an international 
+      sender is 15 numbers, including the '+' character prefix.
+
+
+      Starting 2.11.2026 all sender ids must be either registered with Traficom or authorized in the service. 
+      Registered sender ids are case insensitive and authorized sender ids are case sensitive. A request with an 
+      unauthorized sender id is rejected with a 403 Forbidden response."
+    Destination:
+      type: string
+      format: msisdn
+      example: "+3584012341234"
+      description: |
+        Phone number the verification code is sent to. Can be given in international or Finnish national format. The
+        number is always converted to the international E.164 format (e.g. +358401234567). Using the international
+        format with the + prefix and digits only is recommended.
+
+        Examples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`,
+        `040 123 4567`, `+358 40 123 4567`, `+46701234567`.
+
+        - Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number invalid.
+        - The length of 4–16 characters includes spaces and other separators.
+        - A number starting with 0 without a country code is treated as a Finnish number. A number starting with
+          another digit is treated as an international number that begins with the country code, so for example
+          `401234567` is treated as `+401234567` (Romania), not as the Finnish number 040 123 4567.
+        - An invalid number is rejected with a 400 Bad Request response.
+    TemplateId:
+      type: integer
+      example: 1234
+      description: "Message template id."
+    Text:
+      type: string
+      example: "Verify me ${verify_code}"
+      description: "Message text. When message text is set it overrides template_id if set. 
+      Text must also contain placeholder ${verify_code} where the verify code will be populated. 
+      If placeholder is not present Verify request will fail."
+    Flash:
+      type: boolean
+      example: true
+      description: "If sent message is wanted to be flash sms then the value should be set to true. 
+      By default the value is false and message is treated as normal sms message"
+    ExternalId:
+      type: string
+      example: "ABC123"
+      description: "External Id can be set e.g. for applications internal needs."
+    Id:
+      type: integer
+      example: 4456
+      description: "Verify request reference id."
+    Created:
+      type: string
+      format: date-time
+      description: "Request create date time."
+    ExpiresIn:
+      type: integer
+      example: 30
+      description: "Verify code expiration time in seconds."
+    VerifyCode:
+      type: string
+      example: "123456"
+      description: "Verify code."
+    Status:
+      type: string
+      enum:
+        - INVALID
+        - VALID
+      description: "Verification result."
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Note: In old versions of documentation we used “apikey” in Authorization headers. You can still continue using apikey in Authorization but we recommend using “Bearer” in new integrations. Bearer Token is the same as Apikey, which you can find from the UI.'
+security:
+  - BearerAuth: []

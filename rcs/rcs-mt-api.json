@@ -1,0 +1,1434 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "RCS Messaging API",
+    "description": "\nRCS allows you to send rich and engaging messages to consumers. RCS is currently limited to Android devices and Elisa mobile connections.\n\nBefore sending RCS messages, you need to configure an RCS Agent. Please contact contact us at support@quriiri.fi and we will help you get started.\n\nTo start sending RCS messages, you need a global API key. Create a new API key in the Quriiri interface by navigating to **Management** > **API keys**.\n",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "paths": {
+    "/your-path-for-receive-message": {
+      "post": {
+        "tags": [
+          "Receive message"
+        ],
+        "summary": "Receive message",
+        "description": "Requests are made to your application when user sends message from mobile terminal",
+        "operationId": "rcsReceiveMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "2XX": {
+            "description": "Responses with status code 2XX will be considered successful"
+          },
+          "4XX": {
+            "description": "Responses with status code 4XX will be considered syntax errors and thus will not be retried"
+          },
+          "5XX": {
+            "description": "Responses with status code 5XX will be retried 3 times within 3 minutes"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://your-server.com",
+            "description": "Your webhook receiver"
+          }
+        ]
+      }
+    },
+    "/your-path-for-receive-delivery-report": {
+      "post": {
+        "tags": [
+          "Delivery reports"
+        ],
+        "summary": "Receive delivery report",
+        "description": "Requests are made to your application when Send message reaches its final status",
+        "operationId": "rcsReceiveDeliveryReport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "2XX": {
+            "description": "Responses with status code 2XX will be considered successful"
+          },
+          "4XX": {
+            "description": "Responses with status code 4XX will be considered syntax errors and thus will not be retried"
+          },
+          "5XX": {
+            "description": "Responses with status code 5XX will be retried 3 times within 3 minutes"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://your-server.com",
+            "description": "Your webhook receiver"
+          }
+        ]
+      }
+    },
+    "/v2/rcs/{route_key}/send": {
+      "post": {
+        "tags": [
+          "Send message"
+        ],
+        "summary": "Send message",
+        "operationId": "rcsSendMessage",
+        "parameters": [
+          {
+            "description": "Route specific key",
+            "required": true,
+            "schema": {
+              "title": "Route Key",
+              "maxLength": 64,
+              "type": "string",
+              "description": "Route specific key"
+            },
+            "name": "route_key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http200Response"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http200Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Length Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http400Response"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseCardContent": {
+        "title": "BaseCardContent",
+        "type": "object",
+        "properties": {
+          "title": {
+            "title": "Title",
+            "maxLength": 200,
+            "type": "string",
+            "description": "Title of the card."
+          },
+          "description": {
+            "title": "Description",
+            "maxLength": 2000,
+            "type": "string",
+            "description": "Description of the card."
+          },
+          "media": {
+            "title": "Media",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Media"
+              }
+            ],
+            "description": "Media for this rich card"
+          },
+          "suggestions": {
+            "title": "Suggestions",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestedReply"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestedAction"
+                }
+              ]
+            },
+            "description": "List of suggestions to include in the card. Maximum 4 suggestions."
+          }
+        }
+      },
+      "CallNumber": {
+        "title": "CallNumber",
+        "required": [
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "string",
+            "description": "The phone number in E.164 format, for example, +358401113344.",
+            "example": "+358401113344"
+          }
+        }
+      },
+      "CarouselCardContent": {
+        "title": "CarouselCardContent",
+        "required": [
+          "width",
+          "rich_cards"
+        ],
+        "type": "object",
+        "properties": {
+          "width": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Width"
+              }
+            ],
+            "description": "Width of the carousel card."
+          },
+          "rich_cards": {
+            "title": "Rich Cards",
+            "maxItems": 10,
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BaseCardContent"
+            },
+            "description": "The list of contents for each card in the carousel. A carousel can have a minimum of 2 cards and a maximum 10 cards."
+          },
+          "suggestions": {
+            "title": "Suggestions",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestedReply"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestedAction"
+                }
+              ]
+            },
+            "description": "List of suggestions to include in the card. Maximum 4 suggestions."
+          }
+        },
+        "description": "CarouselCardContent - carousel card content\n    width: Width of the carousel card.\n    rich_cards: Cards of the carousel content."
+      },
+      "Coordinates": {
+        "title": "Coordinates",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "description": "The label of the pin dropped at latLong."
+          },
+          "latitude": {
+            "title": "Latitude",
+            "exclusiveMaximum": 90.0,
+            "exclusiveMinimum": -90.0,
+            "type": "number",
+            "description": "The latitude in degrees",
+            "example": 60.1699
+          },
+          "longitude": {
+            "title": "Longitude",
+            "exclusiveMaximum": 180.0,
+            "exclusiveMinimum": -180.0,
+            "type": "number",
+            "description": "The longitude in degrees",
+            "example": 24.9384
+          }
+        }
+      },
+      "CreateCalendarEvent": {
+        "title": "CreateCalendarEvent",
+        "required": [
+          "start_datetime",
+          "end_datetime",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "start_datetime": {
+            "title": "Start Datetime",
+            "type": "string",
+            "description": "Event start date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2019-08-24T12:00:00Z"
+          },
+          "end_datetime": {
+            "title": "End Datetime",
+            "type": "string",
+            "description": "Event end date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2019-08-24T14:00:00Z"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "description": "Title for calendar event",
+            "example": "Birthday"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string",
+            "description": "Description for calendar event",
+            "example": "John's birthday party"
+          }
+        }
+      },
+      "DeliveryReport": {
+        "title": "DeliveryReport",
+        "required": [
+          "destination",
+          "message_id",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "destination": {
+            "title": "Destination",
+            "maxLength": 16,
+            "minLength": 7,
+            "type": "string",
+            "description": "Destination msisdn in E.164 phone number format",
+            "example": "+358401113344"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "maxLength": 255,
+            "type": "string",
+            "description": "Unique id for message which was returned in send message response",
+            "example": "cl5m4uf7400000tk9zqhvuxek"
+          },
+          "external_id": {
+            "title": "External Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "External id value which was set by external application in send message request",
+            "example": "3tsetq3345he56dhfgh"
+          },
+          "billing_ref": {
+            "title": "Billing Ref",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Billing reference which was set in the message send request by application",
+            "example": "reference"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Batch id which was set in message send request by application",
+            "example": "0106154c-bd16-42ab"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Status"
+              }
+            ],
+            "description": "Status of sent message."
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              }
+            ],
+            "description": "Reason holds the additional information of status"
+          },
+          "status_time": {
+            "title": "Status Time",
+            "type": "string",
+            "description": "Date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2019-08-24T14:15:22Z"
+          }
+        }
+      },
+      "Fallback": {
+        "title": "Fallback",
+        "type": "object",
+        "properties": {
+          "sms_message": {
+            "$ref": "#/components/schemas/SmsMessage"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/FallbackConditions"
+          }
+        }
+      },
+      "FallbackConditions": {
+        "title": "FallbackConditions",
+        "type": "object",
+        "properties": {
+          "unavailable": {
+            "title": "Unavailable",
+            "type": "boolean",
+            "default": false
+          },
+          "carrier_error": {
+            "title": "Carrier Error",
+            "type": "boolean",
+            "default": false
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean",
+            "default": false
+          },
+          "incapable": {
+            "title": "Incapable",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "title": "HTTPValidationError",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "Height": {
+        "title": "Height",
+        "enum": [
+          "UNSPECIFIED",
+          "SHORT",
+          "MEDIUM",
+          "TALL"
+        ],
+        "type": "string",
+        "description": "Height - Media height.\n\nUNSPECIFIED: Not specified.\nSHORT: 112 DP.\nMEDIUM: 168 DP.\nTALL: 264 DP. Not available for rich card carousels when the card width is set to small."
+      },
+      "Http200Response": {
+        "title": "Http200Response",
+        "type": "object",
+        "properties": {
+          "messages": {
+            "title": "Messages",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendMessageResponse"
+            }
+          },
+          "warnings": {
+            "title": "Warnings",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendMessageWarning"
+            }
+          },
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendMessageError"
+            }
+          }
+        }
+      },
+      "Http400Response": {
+        "title": "Http400Response",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendMessageError"
+            }
+          }
+        }
+      },
+      "Media": {
+        "title": "Media",
+        "required": [
+          "height",
+          "file"
+        ],
+        "type": "object",
+        "properties": {
+          "height": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Height"
+              }
+            ],
+            "description": "The height of the media within a rich card with a vertical layout. For a single card with horizontal layout, height is not customizable, and this field is ignored."
+          },
+          "file": {
+            "title": "File",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaFile"
+              }
+            ],
+            "description": "Media file content"
+          }
+        },
+        "description": "Media - Card content.\n    height: The title of this media.\n    file: The file of this media."
+      },
+      "MediaContent": {
+        "title": "MediaContent",
+        "required": [
+          "file"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "title": "File",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaFile"
+              }
+            ],
+            "description": "Media file content"
+          },
+          "suggestions": {
+            "title": "Suggestions",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestedReply"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestedAction"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "MediaFile": {
+        "title": "MediaFile",
+        "required": [
+          "file_content_type",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "file_content_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RcsFileContentType"
+              }
+            ],
+            "description": "Describes type of media file"
+          },
+          "thumbnail": {
+            "title": "Thumbnail",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Publicly reachable URL of the thumbnail. Maximum size of 100 kB. Depending on the user's setting, the file may not download automatically and may require the user to tap a download button.",
+            "format": "uri"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Publicly reachable URL of the file. The content-type field must be present and accurate in the HTTP response from the URL. Recommended maximum file size of 100 MB.",
+            "format": "uri"
+          }
+        }
+      },
+      "Message": {
+        "title": "Message",
+        "required": [
+          "destinations",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "schedule_time": {
+            "title": "Schedule Time",
+            "type": "string",
+            "description": "Date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2019-08-24T14:15:22Z"
+          },
+          "validity": {
+            "title": "validity",
+            "exclusiveMaximum": 32767.0,
+            "minimum": 1.0,
+            "type": "integer",
+            "description": "Validity period of the message in minutes. If not set, defaults to the value set in your account details.",
+            "example": 360
+          },
+          "external_id": {
+            "title": "External Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "External id value which can be set by external application in api requests",
+            "example": "3tsetq3345he56dhfgh"
+          },
+          "dr_url": {
+            "title": "Dr Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "URL where to relay delivery reports",
+            "format": "uri",
+            "example": "https://yourdomain.com/dr"
+          },
+          "billing_ref": {
+            "title": "Billing Ref",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Billing reference is solely for the API user. The service does not do anything else with it besides relaying it back in corresponding delivery reports.",
+            "example": "reference"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Batch ID is used to group interrelated messages, for example if some special actions should be taken to a group of separately sent but logically related messages. Under normal circumstances, the service does not use this parameter but just relays it back in corresponding delivery reports.",
+            "example": "0106154c-bd16-42ab"
+          },
+          "destinations": {
+            "title": "Destinations",
+            "maxLength": 32,
+            "type": "array",
+            "items": {
+              "maxLength": 32,
+              "type": "string"
+            },
+            "description": "Array of destination phone numbers.\n\nCan be given in international or Finnish national format. The number is always converted to the international E.164 format (e.g. +358401234567). Using the international format with the + prefix and digits only is recommended.\n\nExamples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`, `040 123 4567`, `+358 40 123 4567`, `+46701234567`.\n\n- Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number invalid.\n- The length of 4–16 characters includes spaces and other separators.\n- A number starting with 0 without a country code is treated as a Finnish number. A number starting with another digit is treated as an international number that begins with the country code, so for example `401234567` is treated as `+401234567` (Romania), not as the Finnish number 040 123 4567.\n- Only the format of the number is checked, not whether the number exists.\n- Invalid numbers are listed in the errors of the response, the message is sent to the valid ones.",
+            "example": [
+              "+358401113344",
+              "+358452223355"
+            ]
+          },
+          "postback_url": {
+            "title": "Postback Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Postback url defines address where the postback requests are made and possible data to be send with requests",
+            "format": "uri"
+          },
+          "content": {
+            "title": "Content",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextContent"
+              },
+              {
+                "$ref": "#/components/schemas/MediaContent"
+              },
+              {
+                "$ref": "#/components/schemas/RichCardContent"
+              },
+              {
+                "$ref": "#/components/schemas/CarouselCardContent"
+              }
+            ],
+            "description": "RCS message content"
+          },
+          "fallback": {
+            "title": "Fallback",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fallback"
+              }
+            ],
+            "description": "Fallback route if RCS message fails"
+          },
+          "drauth": {
+            "title": "Drauth",
+            "type": "string",
+            "description": "Authorization header for the delivery reports sent to dr_url, e.g. `Bearer <token>`. Overrides the route setting."
+          }
+        }
+      },
+      "OpenUrl": {
+        "title": "OpenUrl",
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "URL which is opened in mobile device's browser",
+            "format": "uri",
+            "example": "https://yoursite.com"
+          }
+        }
+      },
+      "Orientation": {
+        "title": "Orientation",
+        "enum": [
+          "UNSPECIFIED",
+          "HORIZONTAL",
+          "VERTICAL"
+        ],
+        "type": "string",
+        "description": "Orientation - Orientation of the card.\n\nUNSPECIFIED: Not specified.\nHORIZONTAL: Horizontal layout. If a horizontal rich card's object(CardContent) contains the media field, it must\n            also include at least a title, description, or suggestions[] field.\nVERTICAL: Vertical layout."
+      },
+      "RcsFileContentType": {
+        "title": "RcsFileContentType",
+        "enum": [
+          "FILE_CATEGORY_UNSPECIFIED",
+          "IMAGE",
+          "VIDEO",
+          "AUDIO"
+        ],
+        "type": "string",
+        "description": "RcsFileContentType - Categories of a file.\n\nFILE_CATEGORY_UNSPECIFIED: Not specified.\nIMAGE: Image file (for example, png or gif).\nVIDEO: Video file (for example, mp4).\nAUDIO: Audio file (for example, mp3)."
+      },
+      "Reason": {
+        "title": "Reason",
+        "enum": [
+          "BUFFERED",
+          "EXPIRED",
+          "CANCELED",
+          "FILTERED",
+          "INVALID",
+          "TERMINAL_ERROR",
+          "CARRIER_ERROR",
+          "BILLING_ERROR",
+          "SEND_ERROR",
+          "LIMIT_EXCEEDED",
+          "APP_ERROR",
+          "RESTRICTED",
+          "SCHEDULED",
+          "UNKNOWN_NUMBER",
+          "ABSENT_SUBSCRIBER",
+          "TEMPLATE_ERROR",
+          "UNKNOWN_ERROR",
+          "SUBSCRIBER_ERROR"
+        ],
+        "type": "string"
+      },
+      "RichCardContent": {
+        "title": "RichCardContent",
+        "required": [
+          "orientation",
+          "thumbnail_alignment"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "title": "Title",
+            "maxLength": 200,
+            "type": "string",
+            "description": "Title of the card."
+          },
+          "description": {
+            "title": "Description",
+            "maxLength": 2000,
+            "type": "string",
+            "description": "Description of the card."
+          },
+          "media": {
+            "title": "Media",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Media"
+              }
+            ],
+            "description": "Media for this rich card"
+          },
+          "suggestions": {
+            "title": "Suggestions",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestedReply"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestedAction"
+                }
+              ]
+            },
+            "description": "List of suggestions to include in the card. Maximum 4 suggestions."
+          },
+          "orientation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Orientation"
+              }
+            ],
+            "description": "Orientation of the card."
+          },
+          "thumbnail_alignment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThumbnailAlignment"
+              }
+            ],
+            "description": "Image preview alignment for standalone cards with horizontal layout."
+          }
+        }
+      },
+      "SendMessageError": {
+        "title": "SendMessageError",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        }
+      },
+      "SendMessageResponse": {
+        "title": "SendMessageResponse",
+        "required": [
+          "converted",
+          "status",
+          "reason",
+          "message_id"
+        ],
+        "type": "object",
+        "properties": {
+          "converted": {
+            "title": "Converted",
+            "maxLength": 32,
+            "minLength": 7,
+            "type": "string",
+            "description": "Destination msisdn converted to E.164 phone number",
+            "example": "+358401113344"
+          },
+          "status": {
+            "title": "Status",
+            "maxLength": 16,
+            "type": "string",
+            "description": "Status for single destination",
+            "example": "CREATED"
+          },
+          "reason": {
+            "title": "Reason",
+            "maxLength": 32,
+            "type": "string",
+            "description": "If status is FAILED this field contains possible details for failure",
+            "example": ""
+          },
+          "message_id": {
+            "title": "Message Id",
+            "maxLength": 255,
+            "type": "string",
+            "description": "Unique id for message",
+            "example": "cl5m4uf7400000tk9zqhvuxek"
+          }
+        }
+      },
+      "SendMessageWarning": {
+        "title": "SendMessageWarning",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        }
+      },
+      "SmsMessage": {
+        "title": "SmsMessage",
+        "required": [
+          "sender",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "schedule_time": {
+            "title": "Schedule Time",
+            "type": "string",
+            "description": "Date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2019-08-24T14:15:22Z"
+          },
+          "validity": {
+            "title": "validity",
+            "exclusiveMaximum": 32767.0,
+            "minimum": 1.0,
+            "type": "integer",
+            "description": "Validity period of the message in minutes. If not set, defaults to the value set in your account details.",
+            "example": 360
+          },
+          "external_id": {
+            "title": "External Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "External id value which can be set by external application in api requests",
+            "example": "3tsetq3345he56dhfgh"
+          },
+          "dr_url": {
+            "title": "Dr Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "URL where to relay delivery reports",
+            "format": "uri",
+            "example": "https://yourdomain.com/dr"
+          },
+          "billing_ref": {
+            "title": "Billing Ref",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Billing reference is solely for the API user. The service does not do anything else with it besides relaying it back in corresponding delivery reports.",
+            "example": "reference"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Batch ID is used to group interrelated messages, for example if some special actions should be taken to a group of separately sent but logically related messages. Under normal circumstances, the service does not use this parameter but just relays it back in corresponding delivery reports.",
+            "example": "0106154c-bd16-42ab"
+          },
+          "sender": {
+            "title": "Sender",
+            "type": "string",
+            "description": "Sender of the SMS fallback message. Starting 2.11.2026 all sender ids must be either registered with Traficom or authorized in the service. Registered sender ids are case insensitive and authorized sender ids are case sensitive. The SMS fallback is not sent if the sender id is unauthorized."
+          },
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "description": "Text encoded in UTF-8."
+          }
+        },
+        "description": "SMS message sent if the RCS message fails."
+      },
+      "Status": {
+        "title": "Status",
+        "enum": [
+          "CREATED",
+          "SENT",
+          "ACKED",
+          "FAILED",
+          "DELIVERED",
+          "READ",
+          "UNKNOWN",
+          "RETRY"
+        ],
+        "type": "string"
+      },
+      "SuggestedAction": {
+        "title": "SuggestedAction",
+        "required": [
+          "text",
+          "postback_data",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "maxLength": 25,
+            "minLength": 1,
+            "type": "string",
+            "description": "Button text in suggestion",
+            "example": "Yes"
+          },
+          "postback_data": {
+            "title": "Postback Data",
+            "maxLength": 127,
+            "minLength": 1,
+            "type": "string",
+            "description": "Defines the data which is sent back to applications end point if defined. Post back data can have only chars [a-zA-Z0-9]",
+            "example": "BTNCLICKED"
+          },
+          "fallback_url": {
+            "title": "Fallback Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Fallback URL to use if a client doesn't support a suggested action. Fallback URLs open in new browser windows.",
+            "format": "uri"
+          },
+          "action": {
+            "title": "Action",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallNumber"
+              },
+              {
+                "$ref": "#/components/schemas/ViewLocation"
+              },
+              {
+                "$ref": "#/components/schemas/OpenUrl"
+              },
+              {
+                "$ref": "#/components/schemas/CreateCalendarEvent"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SuggestedReply": {
+        "title": "SuggestedReply",
+        "required": [
+          "text",
+          "postback_data"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "maxLength": 25,
+            "minLength": 1,
+            "type": "string",
+            "description": "Button text in suggestion",
+            "example": "Yes"
+          },
+          "postback_data": {
+            "title": "Postback Data",
+            "maxLength": 127,
+            "minLength": 1,
+            "type": "string",
+            "description": "Defines the data which is sent back to applications end point if defined. Post back data can have only chars [a-zA-Z0-9]",
+            "example": "BTNCLICKED"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TextContent": {
+        "title": "TextContent",
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "example": "Hello world!"
+          },
+          "suggestions": {
+            "title": "Suggestions",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestedReply"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestedAction"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ThumbnailAlignment": {
+        "title": "ThumbnailAlignment",
+        "enum": [
+          "UNSPECIFIED",
+          "LEFT",
+          "RIGHT"
+        ],
+        "type": "string",
+        "description": "ThumbnailAlignment - Image preview alignment for standalone cards with horizontal layout.\n\nUNSPECIFIED: Not specified.\nLEFT: File preview is left-aligned.\nRIGHT: File preview is right-aligned."
+      },
+      "UserMediaContent": {
+        "title": "UserMediaContent",
+        "required": [
+          "file"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "title": "File",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserMediaFile"
+              }
+            ],
+            "description": "Media file content"
+          }
+        }
+      },
+      "UserMediaFile": {
+        "title": "UserMediaFile",
+        "required": [
+          "file_content_type",
+          "url",
+          "file_size"
+        ],
+        "type": "object",
+        "properties": {
+          "file_content_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RcsFileContentType"
+              }
+            ],
+            "description": "Describes type of media file"
+          },
+          "thumbnail": {
+            "title": "Thumbnail",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Publicly reachable URL of the thumbnail. Maximum size of 100 kB. Depending on the user's setting, the file may not download automatically and may require the user to tap a download button.",
+            "format": "uri"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "maxLength": 2083,
+            "minLength": 1,
+            "type": "string",
+            "description": "Publicly reachable URL of the file. The content-type field must be present and accurate in the HTTP response from the URL. Recommended maximum file size of 100 MB.",
+            "format": "uri"
+          },
+          "file_size": {
+            "title": "File Size",
+            "type": "integer",
+            "description": "Size of file (in bytes)."
+          }
+        }
+      },
+      "UserMessage": {
+        "title": "UserMessage",
+        "required": [
+          "sender",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "title": "Message Id",
+            "maxLength": 255,
+            "minLength": 4,
+            "type": "string",
+            "description": "Unique message id for message",
+            "example": "3tsetq3345he56dhfgh"
+          },
+          "sender": {
+            "title": "Sender",
+            "maxLength": 32,
+            "type": "string",
+            "description": "Msisdn of sender in E.164 phone number format",
+            "example": "+358401113344"
+          },
+          "send_time": {
+            "title": "Send Time",
+            "type": "string",
+            "description": "Date time in RFC 3339 format",
+            "format": "date-time",
+            "example": "2022-08-25T15:19:00Z"
+          },
+          "content": {
+            "title": "Content",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/UserMediaContent"
+              },
+              {
+                "$ref": "#/components/schemas/UserSuggestionReply"
+              }
+            ],
+            "description": "RCS user message content"
+          }
+        }
+      },
+      "UserSuggestionReply": {
+        "title": "UserSuggestionReply",
+        "required": [
+          "type",
+          "text",
+          "postback_data"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSuggestionType"
+              }
+            ],
+            "description": "The type of suggestion which was responded to."
+          },
+          "text": {
+            "title": "Text",
+            "maxLength": 25,
+            "minLength": 1,
+            "type": "string",
+            "description": "Text which was set to suggestion button",
+            "example": "Yes"
+          },
+          "postback_data": {
+            "title": "Postback Data",
+            "maxLength": 127,
+            "minLength": 1,
+            "type": "string",
+            "description": "Data which sent back to application end point if defined in send message request",
+            "example": "BTNCLICKED"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserSuggestionType": {
+        "title": "UserSuggestionType",
+        "enum": [
+          "UNKNOWN",
+          "ACTION",
+          "REPLY"
+        ],
+        "type": "string",
+        "description": "UserSuggestionType - The type of suggestion which was responded to.\n\nUNKNOWN: Unknown suggestion.\nACTION: Suggestion action.\nREPLY: Suggested reply."
+      },
+      "UserTextContent": {
+        "title": "UserTextContent",
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "example": "Hello there!"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ValidationError": {
+        "title": "ValidationError",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        }
+      },
+      "ViewLocation": {
+        "title": "ViewLocation",
+        "required": [
+          "show"
+        ],
+        "type": "object",
+        "properties": {
+          "show": {
+            "title": "Show",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coordinates"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "Width": {
+        "title": "Width",
+        "enum": [
+          "UNSPECIFIED",
+          "SMALL",
+          "MEDIUM"
+        ],
+        "type": "string",
+        "description": "Width - Width of the carousel card.\n\nUNSPECIFIED: Not specified.\nSMALL: 120 DP. Note that tall media cannot be used.\nMEDIUM: 232 DP."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

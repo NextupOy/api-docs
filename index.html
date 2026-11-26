@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quriiri API docs for AI tools</title>
+<style>body{font-family:system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;line-height:1.5}</style>
+</head>
+<body>
+<h1>Quriiri API</h1>
+<p>Quriiri is a Finnish messaging service for sending and receiving SMS and RCS messages over HTTP, SMPP and SMTP, with application APIs for NPS surveys, SMS surveys, Verify and RCS campaigns.</p>
+<p>These are the Quriiri API docs as Markdown and OpenAPI files, for AI tools and other programs. Start from <a href="llms.txt">llms.txt</a>, or read everything in one file: <a href="llms-full.txt">llms-full.txt</a>. The human-readable docs are at <a href="https://docs.quriiri.fi">https://docs.quriiri.fi</a>.</p>
+<p>All API URLs in these docs use https://example.com as a placeholder. The real base URL and the API key are shown in the Quriiri web service.</p>
+<h2>Getting Started</h2>
+<ul>
+<li><a href="docs/getting-started.md">Getting Started</a> – Using Quriiri allows you to send and receive SMS and RCS messages either via the Quriiri web service or APIs.</li>
+</ul>
+<h2>SMS API</h2>
+<ul>
+<li><a href="send-sms.md">Send SMS</a> – This is a MT (Mobile Terminated) messaging API. (<a href="mtapi.yaml">OpenAPI spec</a>)</li>
+<li><a href="receive-sms.md">Receive SMS</a> – This is a MO (Mobile Originated) messaging API. (<a href="moapi.yaml">OpenAPI spec</a>)</li>
+<li><a href="pull-sms.md">Receive SMS PULL Mode</a> – With this API you can fetch new MO messages. (<a href="mopullapi.yaml">OpenAPI spec</a>)</li>
+<li><a href="nps-survey.md">NPS survey</a> – With the NPS API you can send an NPS survey or receive the status, statistics or result(s) of an ongoing NPS survey. (<a href="applications/nps-survey.json">OpenAPI spec</a>)</li>
+<li><a href="verify.md">Verify</a> – With the Verify API you can send SMS One-Time-Passwords and validate them. (<a href="applications/verify-api.yaml">OpenAPI spec</a>)</li>
+<li><a href="message-status.md">Message status</a> – With the Message Status API you can query statuses of the messages you have sent. (<a href="message_status/message-status-api.json">OpenAPI spec</a>)</li>
+<li><a href="senderlist.md">Senderlist</a> – Returns a list of authorized sender IDs or create new authorized sender ID requests (<a href="senderlist/senderlist-api.json">OpenAPI spec</a>)</li>
+<li><a href="sms-survey.md">SMS Survey API</a> – With the SMS Survey API you can add recipients to an ongoing SMS Survey, which then sends the survey to the added recipients. (<a href="applications/sms-survey.json">OpenAPI spec</a>)</li>
+<li><a href="docs/smpp-api.md">SMPP</a> – With this API you can send and personalize SMS messages, use message templates and receive delivery reports using the SMPP protocol.</li>
+<li><a href="docs/smtp-api.md">SMTP</a> – This API allows SMS messages to be sent and/or received by email.</li>
+<li><a href="docs/messaging-information.md">Messaging status information</a></li>
+</ul>
+<h2>Groups and Contacts API</h2>
+<ul>
+<li><a href="groups.md">Groups</a> – With the Groups API you can manage contact groups and contacts. (<a href="groupsapi.yaml">OpenAPI spec</a>)</li>
+</ul>
+<h2>RCS API</h2>
+<ul>
+<li><a href="send-rcs.md">Send RCS</a> – RCS allows you to send rich and engaging messages to consumers. (<a href="rcs/rcs-mt-api.json">OpenAPI spec</a>)</li>
+<li><a href="rcs-conversation.md">RCS campaign</a> – With the RCS Campaign API you can add recipients to an ongoing RCS campaign. (<a href="applications/rcs-campaign.json">OpenAPI spec</a>)</li>
+</ul>
+<h2>Optional</h2>
+<ul>
+<li><a href="dialog.md">SMS API: Dialog API (deprecated)</a> – With the Dialog API you can send SMS surveys and receive the survey answers. (<a href="appapi.yaml">OpenAPI spec</a>)</li>
+<li><a href="docs/zapier-getting-started.md">Zapier: Getting started</a> – This guide will show you how to send and receive SMS messages in Zapier with Quriiri.</li>
+<li><a href="docs/zapier-make-an-automation.md">Zapier: Make an automation</a> – In this example we&#x27;ll send an SMS message to a Hubspot contact every time a new contact is created in Hubspot.</li>
+<li><a href="docs/zapier-general-help.md">Zapier: General help</a> – This document acts as supporting documentation when creating and configuring an automation in Zapier.</li>
+</ul>
+</body>
+</html>

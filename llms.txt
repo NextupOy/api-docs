@@ -1,0 +1,41 @@
+# Quriiri API
+
+> Quriiri is a Finnish messaging service for sending and receiving SMS and RCS messages over HTTP, SMPP and SMTP, with application APIs for NPS surveys, SMS surveys, Verify and RCS campaigns.
+
+All API URLs in these docs use https://example.com as a placeholder. The real base URL and the API key are shown in the Quriiri web service. Authenticate with `Authorization: Bearer <api key>` unless a page says otherwise.
+All pages in one file: https://nextupoy.github.io/api-docs/llms-full.txt
+Human-readable docs: https://docs.quriiri.fi
+
+## Getting Started
+
+- [Getting Started](https://nextupoy.github.io/api-docs/docs/getting-started.md): Using Quriiri allows you to send and receive SMS and RCS messages either via the Quriiri web service or APIs.
+
+## SMS API
+
+- [Send SMS](https://nextupoy.github.io/api-docs/send-sms.md): This is a MT (Mobile Terminated) messaging API. ([OpenAPI spec](https://nextupoy.github.io/api-docs/mtapi.yaml))
+- [Receive SMS](https://nextupoy.github.io/api-docs/receive-sms.md): This is a MO (Mobile Originated) messaging API. ([OpenAPI spec](https://nextupoy.github.io/api-docs/moapi.yaml))
+- [Receive SMS PULL Mode](https://nextupoy.github.io/api-docs/pull-sms.md): With this API you can fetch new MO messages. ([OpenAPI spec](https://nextupoy.github.io/api-docs/mopullapi.yaml))
+- [NPS survey](https://nextupoy.github.io/api-docs/nps-survey.md): With the NPS API you can send an NPS survey or receive the status, statistics or result(s) of an ongoing NPS survey. ([OpenAPI spec](https://nextupoy.github.io/api-docs/applications/nps-survey.json))
+- [Verify](https://nextupoy.github.io/api-docs/verify.md): With the Verify API you can send SMS One-Time-Passwords and validate them. ([OpenAPI spec](https://nextupoy.github.io/api-docs/applications/verify-api.yaml))
+- [Message status](https://nextupoy.github.io/api-docs/message-status.md): With the Message Status API you can query statuses of the messages you have sent. ([OpenAPI spec](https://nextupoy.github.io/api-docs/message_status/message-status-api.json))
+- [Senderlist](https://nextupoy.github.io/api-docs/senderlist.md): Returns a list of authorized sender IDs or create new authorized sender ID requests ([OpenAPI spec](https://nextupoy.github.io/api-docs/senderlist/senderlist-api.json))
+- [SMS Survey API](https://nextupoy.github.io/api-docs/sms-survey.md): With the SMS Survey API you can add recipients to an ongoing SMS Survey, which then sends the survey to the added recipients. ([OpenAPI spec](https://nextupoy.github.io/api-docs/applications/sms-survey.json))
+- [SMPP](https://nextupoy.github.io/api-docs/docs/smpp-api.md): With this API you can send and personalize SMS messages, use message templates and receive delivery reports using the SMPP protocol.
+- [SMTP](https://nextupoy.github.io/api-docs/docs/smtp-api.md): This API allows SMS messages to be sent and/or received by email.
+- [Messaging status information](https://nextupoy.github.io/api-docs/docs/messaging-information.md)
+
+## Groups and Contacts API
+
+- [Groups](https://nextupoy.github.io/api-docs/groups.md): With the Groups API you can manage contact groups and contacts. ([OpenAPI spec](https://nextupoy.github.io/api-docs/groupsapi.yaml))
+
+## RCS API
+
+- [Send RCS](https://nextupoy.github.io/api-docs/send-rcs.md): RCS allows you to send rich and engaging messages to consumers. ([OpenAPI spec](https://nextupoy.github.io/api-docs/rcs/rcs-mt-api.json))
+- [RCS campaign](https://nextupoy.github.io/api-docs/rcs-conversation.md): With the RCS Campaign API you can add recipients to an ongoing RCS campaign. ([OpenAPI spec](https://nextupoy.github.io/api-docs/applications/rcs-campaign.json))
+
+## Optional
+
+- [SMS API: Dialog API (deprecated)](https://nextupoy.github.io/api-docs/dialog.md): With the Dialog API you can send SMS surveys and receive the survey answers. ([OpenAPI spec](https://nextupoy.github.io/api-docs/appapi.yaml))
+- [Zapier: Getting started](https://nextupoy.github.io/api-docs/docs/zapier-getting-started.md): This guide will show you how to send and receive SMS messages in Zapier with Quriiri.
+- [Zapier: Make an automation](https://nextupoy.github.io/api-docs/docs/zapier-make-an-automation.md): In this example we'll send an SMS message to a Hubspot contact every time a new contact is created in Hubspot.
+- [Zapier: General help](https://nextupoy.github.io/api-docs/docs/zapier-general-help.md): This document acts as supporting documentation when creating and configuring an automation in Zapier.

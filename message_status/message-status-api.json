@@ -1,0 +1,419 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Message Status API",
+    "description": "\nWith the Message Status API you can query statuses of the messages you have sent.\n",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "paths": {
+    "/v2/status/sms": {
+      "get": {
+        "summary": "Get all SMS",
+        "description": "Get all SMS statuses within a time range",
+        "operationId": "smsStatusGetMany",
+        "parameters": [
+          {
+            "required": false,
+            "schema": {
+              "title": "Start",
+              "type": "string",
+              "format": "date-time"
+            },
+            "name": "start",
+            "in": "query"
+          },
+          {
+            "required": false,
+            "schema": {
+              "title": "End",
+              "type": "string",
+              "format": "date-time"
+            },
+            "name": "end",
+            "in": "query"
+          },
+          {
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Status"
+            },
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageStatusResponse"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "count": 2,
+                      "messages": [
+                        {
+                          "drid": "1d9af01d1b90ba07b3cf4b7b02f66f421fe13a85",
+                          "bodyparts": 1,
+                          "direction": "MT",
+                          "batchid": "de27bfad-53c4-4e92-baec-67559c8953d5",
+                          "billingref": "",
+                          "created": "2025-05-08T06:38:53+00:00",
+                          "statustime": "2025-05-08T06:38:53+00:00",
+                          "reason": "",
+                          "status": "SENT",
+                          "countrycode": "358"
+                        },
+                        {
+                          "drid": "3132a068f7a03aad39995f7e02322b73c6abbccd",
+                          "bodyparts": 1,
+                          "direction": "MT",
+                          "batchid": "767de743-3c05-4968-93e7-e7da99a4dd7c",
+                          "billingref": "",
+                          "created": "2025-05-09T13:24:05+00:00",
+                          "statustime": "2025-05-09T13:24:05+00:00",
+                          "reason": "UNKNOWN_NUMBER",
+                          "status": "FAILED",
+                          "countrycode": "358"
+                        }
+                      ],
+                      "start": "2025-05-07T00:00:00+03:00",
+                      "end": "2025-05-14T00:00:00+03:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Operation Forbidden": {
+                    "value": {
+                      "detail": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/status/sms/{drid}": {
+      "get": {
+        "summary": "Get single SMS",
+        "description": "Get single SMS status by DR id",
+        "operationId": "smsStatusGetSingle",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "title": "Drid",
+              "type": "string"
+            },
+            "name": "drid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageStatus"
+                },
+                "examples": {
+                  "Sent Message": {
+                    "value": {
+                      "drid": "1d9af01d1b90ba07b3cf4b7b02f66f421fe13a85",
+                      "bodyparts": 1,
+                      "direction": "MT",
+                      "batchid": "de27bfad-53c4-4e92-baec-67559c8953d5",
+                      "billingref": "",
+                      "created": "2025-05-08T06:38:53+00:00",
+                      "statustime": "2025-05-08T06:38:53+00:00",
+                      "reason": "",
+                      "status": "SENT",
+                      "countrycode": "358"
+                    }
+                  },
+                  "Failed Message": {
+                    "value": {
+                      "drid": "3132a068f7a03aad39995f7e02322b73c6abbccd",
+                      "bodyparts": 1,
+                      "direction": "MT",
+                      "batchid": "767de743-3c05-4968-93e7-e7da99a4dd7c",
+                      "billingref": "",
+                      "created": "2025-05-09T13:24:05+00:00",
+                      "statustime": "2025-05-09T13:24:05+00:00",
+                      "reason": "UNKNOWN_NUMBER",
+                      "status": "FAILED",
+                      "countrycode": "358"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Operation Forbidden": {
+                    "value": {
+                      "detail": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "title": "HTTPValidationError",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "MessageStatus": {
+        "title": "MessageStatus",
+        "required": [
+          "drid",
+          "bodyparts",
+          "direction",
+          "created",
+          "statustime",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "drid": {
+            "title": "Drid",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "bodyparts": {
+            "title": "Bodyparts",
+            "maximum": 32767.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "direction": {
+            "title": "Direction",
+            "enum": [
+              "MT",
+              "MO"
+            ],
+            "type": "string"
+          },
+          "batchid": {
+            "title": "Batchid",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "billingref": {
+            "title": "Billingref",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string",
+            "format": "date-time"
+          },
+          "statustime": {
+            "title": "Statustime",
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "title": "Reason",
+            "maxLength": 64,
+            "enum": [
+              "BUFFERED",
+              "EXPIRED",
+              "CANCELED",
+              "FILTERED",
+              "INVALID",
+              "TERMINAL_ERROR",
+              "CARRIER_ERROR",
+              "BILLING_ERROR",
+              "SEND_ERROR",
+              "LIMIT_EXCEEDED",
+              "APP_ERROR",
+              "RESTRICTED",
+              "SCHEDULED",
+              "UNKNOWN_NUMBER",
+              "ABSENT_SUBSCRIBER",
+              "TEMPLATE_ERROR",
+              "UNKNOWN_ERROR",
+              "SUBSCRIBER_ERROR"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "maxLength": 64,
+            "enum": [
+              "CREATED",
+              "SENT",
+              "ACKED",
+              "FAILED",
+              "DELIVERED",
+              "READ",
+              "UNKNOWN",
+              "RETRY"
+            ],
+            "type": "string"
+          },
+          "countrycode": {
+            "title": "Countrycode",
+            "maxLength": 4,
+            "type": "string"
+          }
+        }
+      },
+      "MessageStatusResponse": {
+        "title": "MessageStatusResponse",
+        "required": [
+          "count",
+          "messages",
+          "start",
+          "end"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "messages": {
+            "title": "Messages",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageStatus"
+            }
+          },
+          "start": {
+            "title": "Start",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "title": "End",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Status": {
+        "title": "Status",
+        "enum": [
+          "CREATED",
+          "SENT",
+          "ACKED",
+          "FAILED",
+          "DELIVERED",
+          "READ",
+          "UNKNOWN",
+          "RETRY"
+        ],
+        "type": "string",
+        "description": "An enumeration."
+      },
+      "ValidationError": {
+        "title": "ValidationError",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

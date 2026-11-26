@@ -1,0 +1,391 @@
+openapi: 3.0.0
+info:
+  title: Dialog API (deprecated)
+  description: |
+    ## Send a Custom SMS Survey (Dialog API)
+
+    With the Dialog API you can send SMS surveys and receive the survey answers.
+
+    ### Follow the steps below to learn how to send an SMS survey using the Dialog API:
+
+    1. Login to Quriiri, change to old UI and navigate to **Messaging Suite** → **Show apps** → **Dialog**
+
+    2. Click **Advanced options**
+
+    3. Check **API key**
+
+    4. Create your SMS survey and start it
+
+    5. After starting the SMS survey, navigate to **Messaging Suite** → **Events**
+
+    6. From the list, open the Dialog event you just created and click on the Dialog tab
+
+    7. On the Dialog tab you'll find both the API key and Event id
+  version: 1.0.1
+servers:
+- url: https://example.com/service/applicationapi
+  description: Replace https://example.com with User Interface URL
+paths:
+  /event/{eventId}/contact/:
+    parameters:
+    - $ref: '#/components/parameters/eventId'
+    get:
+      description: Get event contacts with answers
+      operationId: getContacts
+      summary: Get contacts
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: before
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: skip
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          default: 100
+      responses:
+        '200':
+          description: List of contacts with their answers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    post:
+      description: Create new or update an existing contact, and add to event
+      operationId: addContact
+      summary: Add contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contact'
+      responses:
+        '200':
+          description: Existing contact updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '201':
+          description: New contact added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden / Event has not started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    PlainTextResponse:
+      type: string
+      example: 'error: <error message> <...possibly more errors here...> warning: warning message <...possibly more warnings
+        here...> <destination>: <converted> <status> <optional reason or message id> <...possibly more messages here...>'
+    PlainTextDeleteResponse:
+      type: string
+      example: 'error: <error message> <...possibly more errors here...> warning: warning message <...possibly more warnings
+        here...>'
+    Id:
+      type: integer
+      minimum: 1
+    Contact:
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 32
+        last_name:
+          type: string
+          maxLength: 32
+        msisdn:
+          type: string
+          format: e164
+          minLength: 4
+          maxLength: 16
+          description: |
+            Mobile phone number of the contact. Can be given in international or Finnish national format. The number
+            is always converted to the international E.164 format (e.g. +358401234567) before saving, and responses
+            return it in that format. Using the international format with the + prefix and digits only is
+            recommended.
+
+            Examples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`,
+            `040 123 4567`, `+358 40 123 4567`, `+46701234567`.
+
+            - Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number
+              invalid.
+            - The length of 4–16 characters includes spaces and other separators.
+            - A number starting with 0 without a country code is treated as a Finnish number. A number starting with
+              another digit is treated as an international number that begins with the country code, so for example
+              `401234567` is saved as `+401234567` (Romania), not as the Finnish number 040 123 4567.
+            - Only the format of the number is checked, not whether the number exists.
+            - The same number given in different formats is the same contact, for example `0401234567` and
+              `+358401234567`. If a contact with the number already exists, it is updated instead of creating a new
+              one.
+        phone:
+          type: string
+          maxLength: 32
+        email:
+          type: string
+          maxLength: 64
+        customernumber:
+          type: string
+          maxLength: 64
+        birthday:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+        address:
+          type: string
+          maxLength: 255
+        postalcode:
+          type: string
+          maxLength: 8
+        city:
+          type: string
+          maxLength: 64
+        param1:
+          type: string
+          maxLength: 255
+        param2:
+          type: string
+          maxLength: 255
+        param3:
+          type: string
+          maxLength: 255
+        param4:
+          type: string
+          maxLength: 255
+        receivesms:
+          type: boolean
+          default: true
+        failedsms_count:
+          type: integer
+          minimum: 0
+          readOnly: true
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+            readOnly: true
+          readOnly: true
+      required:
+      - id
+      - receivesms
+      - failedsms_count
+      - created
+      - modified
+      example:
+        id: 42
+        first_name: Jane
+        last_name: Doe
+        msisdn: '+358402234569'
+        phone: '+358402234569'
+        email: jane.doe@example.com
+        customernumber: '12345'
+        birthday: '1995-05-07'
+        gender: FEMALE
+        address: Niittykatu 6 C
+        postalcode: '02200'
+        city: Espoo
+        param1: Custom data parameter 1
+        param2: Custom data parameter 2
+        param3: Custom data parameter 3
+        param4: Custom data parameter 4
+        receivesms: true
+        failedsms_count: 0
+        created: '2018-04-14T07:42:51.619783+03:00'
+        modified: '2018-04-14T08:05:32.677129+03:00'
+        answers:
+        - name: '1'
+          value: Orange
+        - name: '2'
+          value: Gray
+    Answer:
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        value:
+          type: string
+      required:
+      - name
+      - value
+      example:
+        name: '1'
+        value: Orange
+  parameters:
+    eventId:
+      name: eventId
+      in: path
+      description: Event id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+  responses:
+    GeneralError:
+      description: General error
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+            required:
+            - message
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Note: In old versions of documentation we used “apikey” in Authorization headers. You can still continue
+        using apikey in Authorization but we recommend using “Bearer” in new integrations. Bearer Token is the same as Apikey,
+        which you can find from the UI.'
+security:
+- BearerAuth: []

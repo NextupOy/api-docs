@@ -1,0 +1,1261 @@
+openapi: 3.0.0
+info:
+  title: Groups API
+  description: |
+    ## Manage Groups and Contacts (Groups API)
+
+    With the Groups API you can manage contact groups and contacts. This API allows developers to perform essential operations, including listing, creating, retrieving, modifying, and removing contacts and groups.
+    Additionally, it facilitates managing contact-group relationships by enabling actions such as listing group contacts and adding/removing contacts from groups.
+
+    ### Follow the steps below:
+
+    1. Login to Quriiri and navigate to **API** → **Route rules**
+
+    2. Create a new routing **HTTP** → **SMS**
+
+    3. Copy the API key from the routing
+  version: 1.0.1
+servers:
+- url: https://example.com/service/groupsapi
+  description: Replace https://example.com with User Interface URL
+paths:
+  /contact:
+    get:
+      description: List all contacts
+      operationId: contactsListContacts
+      summary: List all contacts
+      responses:
+        '200':
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    post:
+      description: Create new contact
+      operationId: contactsCreateContact
+      summary: Create contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contact'
+      responses:
+        '201':
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '409':
+          description: Duplicate msisdn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+  /contact/{contactId}:
+    parameters:
+    - $ref: '#/components/parameters/contactId'
+    get:
+      description: Get single contact
+      operationId: contactsGetContact
+      summary: Get contact
+      responses:
+        '200':
+          description: Contact data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    put:
+      description: Modify single existing contact
+      operationId: contactsModifyContact
+      summary: Modify contact
+      requestBody:
+        description: Fields left out keep their current values, but `msisdn` must always be given.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contact'
+      responses:
+        '200':
+          description: Contact modified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    delete:
+      description: Remove specific contact
+      operationId: contactsDeleteContact
+      summary: Remove contact
+      responses:
+        '204':
+          description: Single contact removed
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+  /group:
+    get:
+      description: List all groups
+      operationId: groupsListGroups
+      summary: List all groups
+      responses:
+        '200':
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    post:
+      description: Create new group
+      operationId: groupsCreateGroup
+      summary: Create group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Group'
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+  /group/{groupId}:
+    parameters:
+    - $ref: '#/components/parameters/groupId'
+    get:
+      description: Get group
+      operationId: groupsGetGroup
+      summary: Get group
+      responses:
+        '200':
+          description: Group data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    put:
+      description: Modify group
+      operationId: groupsModifyGroup
+      summary: Modify group
+      requestBody:
+        description: Fields left out keep their current values.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Group'
+      responses:
+        '200':
+          description: Group modified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    delete:
+      description: Remove group
+      operationId: groupsDeleteGroup
+      summary: Remove group
+      responses:
+        '204':
+          description: Single Group removed
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+  /group/{groupId}/contact:
+    parameters:
+    - $ref: '#/components/parameters/groupId'
+    get:
+      description: List contacts in a group
+      operationId: groupsListGroupContacts
+      summary: List group contacts
+      responses:
+        '200':
+          description: List of contacts in group
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    post:
+      description: Add contacts to group, creating/updating them as necessary
+      operationId: groupsAddContactsToGroup
+      summary: Add contacts to group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Contact'
+      responses:
+        '204':
+          description: Contacts added
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    delete:
+      description: Remove all contacts from group
+      operationId: groupsRemoveContactsFromGroup
+      summary: Remove contacts from group
+      responses:
+        '204':
+          description: Contacts removed
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+  /group/{groupId}/contact/{contactId}:
+    parameters:
+    - $ref: '#/components/parameters/groupId'
+    - $ref: '#/components/parameters/contactId'
+    post:
+      description: Add single contact to group
+      operationId: groupsAddContactToGroup
+      summary: Add contact to group
+      responses:
+        '204':
+          description: Contact added
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextResponse'
+    delete:
+      description: Remove single contact from group
+      operationId: groupsRemoveContactFromGroup
+      summary: Remove contact from group
+      responses:
+        '204':
+          description: Contact removed
+        '400':
+          description: Bad request / Invalid contact data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/PlainTextDeleteResponse'
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    PlainTextResponse:
+      type: string
+      example: 'error: <error message> <...possibly more errors here...> warning: warning message <...possibly more warnings
+        here...> <destination>: <converted> <status> <optional reason or message id> <...possibly more messages here...>'
+    PlainTextDeleteResponse:
+      type: string
+      example: 'error: <error message> <...possibly more errors here...> warning: warning message <...possibly more warnings
+        here...>'
+    Id:
+      type: integer
+      minimum: 1
+    Group:
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          readOnly: true
+        name:
+          type: string
+          maxLength: 128
+        member_count:
+          type: integer
+          minimum: 0
+          readOnly: true
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - PASSIVE
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - member_count
+      - status
+      - created
+      example:
+        id: 7
+        name: My test group
+        key: 81fcc847-ceb4-4a43-ac5f-a50101b1c0d3
+        member_count: 0
+        status: ACTIVE
+        created: '2018-04-14T07:29:54.157078+03:00'
+    Contact:
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 32
+        last_name:
+          type: string
+          maxLength: 32
+        msisdn:
+          type: string
+          format: e164
+          minLength: 4
+          maxLength: 16
+          description: |
+            Mobile phone number of the contact. Can be given in international or Finnish national format. The number
+            is always converted to the international E.164 format (e.g. +358401234567) before saving, and responses
+            return it in that format. Using the international format with the + prefix and digits only is
+            recommended.
+
+            Examples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`,
+            `040 123 4567`, `+358 40 123 4567`, `+46701234567`.
+
+            - Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number
+              invalid.
+            - The length of 4–16 characters includes spaces and other separators.
+            - A number starting with 0 without a country code is treated as a Finnish number. A number starting with
+              another digit is treated as an international number that begins with the country code, so for example
+              `401234567` is saved as `+401234567` (Romania), not as the Finnish number 040 123 4567.
+            - Only the format of the number is checked, not whether the number exists.
+            - The same number given in different formats is the same contact, for example `0401234567` and
+              `+358401234567`. Creating a contact with POST /contact when the number already exists returns 409
+              Duplicate msisdn. Adding contacts to a group with POST /group/{groupId}/contact updates the existing
+              contact instead.
+        phone:
+          type: string
+          maxLength: 32
+        email:
+          type: string
+          maxLength: 64
+        customernumber:
+          type: string
+          maxLength: 64
+        birthday:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+        address:
+          type: string
+          maxLength: 255
+        postalcode:
+          type: string
+          maxLength: 8
+        city:
+          type: string
+          maxLength: 64
+        param1:
+          type: string
+          maxLength: 255
+        param2:
+          type: string
+          maxLength: 255
+        param3:
+          type: string
+          maxLength: 255
+        param4:
+          type: string
+          maxLength: 255
+        receivesms:
+          type: boolean
+          default: true
+        failedsms_count:
+          type: integer
+          minimum: 0
+          readOnly: true
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - receivesms
+      - failedsms_count
+      - created
+      - modified
+      example:
+        id: 42
+        first_name: Jane
+        last_name: Doe
+        msisdn: '+358402234569'
+        phone: '+358402234569'
+        email: jane.doe@example.com
+        customernumber: '12345'
+        birthday: '1995-05-07'
+        gender: FEMALE
+        address: Niittykatu 6 C
+        postalcode: '02200'
+        city: Espoo
+        param1: Custom data parameter 1
+        param2: Custom data parameter 2
+        param3: Custom data parameter 3
+        param4: Custom data parameter 4
+        receivesms: true
+        failedsms_count: 0
+        created: '2018-04-14T07:42:51.619783+03:00'
+        modified: '2018-04-14T08:05:32.677129+03:00'
+  parameters:
+    contactId:
+      name: contactId
+      in: path
+      description: Contact id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    groupId:
+      name: groupId
+      in: path
+      description: Group id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+  responses:
+    GeneralError:
+      description: General error
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+            required:
+            - message
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Note: In old versions of documentation we used “apikey” in Authorization headers. You can still continue
+        using apikey in Authorization but we recommend using “Bearer” in new integrations. Bearer Token is the same as Apikey,
+        which you can find from the UI.'
+security:
+- BearerAuth: []

@@ -1,0 +1,374 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "RCS Campaign API",
+    "description": "\nWith the RCS Campaign API you can add recipients to an ongoing RCS campaign.\n\n### Follow the steps below to learn how to use the RCS Campaign API:\n\n1. Login to Quriiri and navigate to Message Campaigns → RCS Campaign → New Campaign\n\n2. Allow API usage and copy the URL and an API key\n\n3. Create the campaign\n\n4. For API calls replace all https://example.com/v2/rcsconversation/{applicationevent_key}/ parts in any URLs with the API url. Replace the 'Authorization: Bearer 123' number with your API key.\n",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "paths": {
+    "/v2/rcsconversation/{applicationevent_key}/add_recipient": {
+      "put": {
+        "summary": "Add Recipient",
+        "description": "Adds recipients to the running event. The messages are sent to the added groups and phone numbers.",
+        "operationId": "addRecipient",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "maxLength": 64,
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRecipients"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http200Response"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content. Some of the groups or destinations were invalid, recipients were added for the valid ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http206Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. None of the groups or destinations were valid, or the request had neither groups nor destinations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Bad request",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AddRecipientsHttp400Response"
+                    },
+                    {
+                      "title": "Bad request message",
+                      "type": "string",
+                      "example": "Bad request"
+                    }
+                  ]
+                },
+                "examples": {
+                  "No valid groups or destinations": {
+                    "value": {
+                      "errors": [
+                        {
+                          "message": "Unable to validate Group ID:s: [9999]"
+                        },
+                        {
+                          "message": "Invalid destination ['+35840123abc']"
+                        }
+                      ]
+                    }
+                  },
+                  "Neither groups nor destinations": {
+                    "value": "Bad request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The API key is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Invalid API key": {
+                    "value": {
+                      "detail": "Invalid Bearer token or apikey in request <apikey>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The event key was not found for this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Unknown event key": {
+                    "value": {
+                      "detail": "Path key not found None"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "body",
+                        "groups",
+                        0
+                      ],
+                      "msg": "value is not a valid integer",
+                      "type": "type_error.integer"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddRecipients": {
+        "title": "AddRecipients",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "title": "Groups",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "List of group ids",
+            "example": [
+              1234,
+              5678
+            ]
+          },
+          "destinations": {
+            "title": "Destinations",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of destination phone numbers.\n\nCan be given in international or Finnish national format. The number is always converted to the international E.164 format (e.g. +358401234567). Using the international format with the + prefix and digits only is recommended.\n\nExamples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`, `040 123 4567`, `+358 40 123 4567`, `+46701234567`.\n\n- Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number invalid.\n- The length of 4–16 characters includes spaces and other separators.\n- A number starting with 0 without a country code is treated as a Finnish number. A number starting with another digit is treated as an international number that begins with the country code, so for example `401234567` is treated as `+401234567` (Romania), not as the Finnish number 040 123 4567.\n- Only the format of the number is checked, not whether the number exists.\n- Invalid numbers are listed in the errors of the response, recipients are added for the valid ones.",
+            "example": [
+              "+358401234567",
+              "+358451234567"
+            ]
+          }
+        }
+      },
+      "AddRecipientsError": {
+        "title": "Error",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        }
+      },
+      "AddRecipientsHttp400Response": {
+        "title": "Error list",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            },
+            "example": [
+              {
+                "message": "Unable to validate Group ID:s: [9999]"
+              },
+              {
+                "message": "Invalid destination ['+35840123abc']"
+              }
+            ]
+          }
+        }
+      },
+      "DetailErrorResponse": {
+        "title": "Error detail",
+        "required": [
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string",
+            "description": "Error description"
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "title": "HTTPValidationError",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "Http200Response": {
+        "title": "Success",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            }
+          }
+        }
+      },
+      "Http206Response": {
+        "title": "Partial success",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            },
+            "example": [
+              {
+                "message": "Unable to validate Group ID:s: [9999]"
+              },
+              {
+                "message": "Invalid destination ['+35840123abc']"
+              }
+            ]
+          }
+        }
+      },
+      "ValidationError": {
+        "title": "ValidationError",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

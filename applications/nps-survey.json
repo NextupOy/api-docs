@@ -1,0 +1,1263 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "NPS Survey API",
+    "description": "\nWith the NPS API you can send an NPS survey or receive the status, statistics or result(s) of an ongoing NPS survey.\n\n### Follow the steps below to learn how to send an NPS survey using the NPS API:\n\n1. Login to Quriiri and navigate to Surveys\n\n2. Create a new survey from scratch or from a template.\n\n3. Customize the survey and allow API usage.\n\n4. Copy the HTTP url and API key.\n\n5. Replace all https://example.com parts in any URLs with the API url. Replace the 'Authorization: Bearer 123' number with your API key.\n",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "paths": {
+    "/v2/npssurvey/{applicationevent_key}/add_recipient": {
+      "put": {
+        "summary": "Add Recipient",
+        "description": "Adds recipients to the running event. The messages are sent to the added groups and phone numbers.",
+        "operationId": "addRecipient",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "maxLength": 64,
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRecipients"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http200Response"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content. Some of the groups or destinations were invalid, recipients were added for the valid ones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Http206Response"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. None of the groups or destinations were valid, or the request had neither groups nor destinations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Bad request",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AddRecipientsHttp400Response"
+                    },
+                    {
+                      "title": "Bad request message",
+                      "type": "string",
+                      "example": "Bad request"
+                    }
+                  ]
+                },
+                "examples": {
+                  "No valid groups or destinations": {
+                    "value": {
+                      "errors": [
+                        {
+                          "message": "Unable to validate Group ID:s: [9999]"
+                        },
+                        {
+                          "message": "Invalid destination ['+35840123abc']"
+                        }
+                      ]
+                    }
+                  },
+                  "Neither groups nor destinations": {
+                    "value": "Bad request"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The API key is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Invalid API key": {
+                    "value": {
+                      "detail": "Invalid Bearer token or apikey in request <apikey>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The event key was not found for this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Unknown event key": {
+                    "value": {
+                      "detail": "Path key not found None"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "body",
+                        "groups",
+                        0
+                      ],
+                      "msg": "value is not a valid integer",
+                      "type": "type_error.integer"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/npssurvey/{applicationevent_key}/status": {
+      "get": {
+        "summary": "Get Status",
+        "description": "Returns the current status of the survey, for example RUNNING.",
+        "operationId": "npsStatus",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "maxLength": 64,
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The API key is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Invalid API key": {
+                    "value": {
+                      "detail": "Invalid Bearer token or apikey in request <apikey>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The event key was not found for this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Not found",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DetailErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                },
+                "examples": {
+                  "Unknown event key": {
+                    "value": {
+                      "detail": "Path key not found None"
+                    }
+                  },
+                  "Event not found": {
+                    "value": {
+                      "error": "Not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "path",
+                        "applicationevent_key"
+                      ],
+                      "msg": "ensure this value has at most 64 characters",
+                      "type": "value_error.any_str.max_length",
+                      "ctx": {
+                        "limit_value": 64
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/npssurvey/{applicationevent_key}/statistics": {
+      "get": {
+        "summary": "Get Statistics",
+        "description": "Returns aggregated statistics for the given date range: response counts by promoters, passives and detractors, the NPS index, and the same figures grouped by the selected resolution. Individual answers are not included, use Get Results for them.",
+        "operationId": "npsStatistics",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "maxLength": 64,
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          },
+          {
+            "required": true,
+            "schema": {
+              "title": "Daterange Begin",
+              "type": "string",
+              "format": "date"
+            },
+            "name": "daterange_begin",
+            "in": "query"
+          },
+          {
+            "required": true,
+            "schema": {
+              "title": "Daterange End",
+              "type": "string",
+              "format": "date"
+            },
+            "name": "daterange_end",
+            "in": "query"
+          },
+          {
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Resolutions"
+            },
+            "name": "resolution",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NPSStatisticsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The API key is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Invalid API key": {
+                    "value": {
+                      "detail": "Invalid Bearer token or apikey in request <apikey>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The event key was not found for this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Not found",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DetailErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                },
+                "examples": {
+                  "Unknown event key": {
+                    "value": {
+                      "detail": "Path key not found None"
+                    }
+                  },
+                  "Event not found": {
+                    "value": {
+                      "error": "Not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "query",
+                        "daterange_begin"
+                      ],
+                      "msg": "field required",
+                      "type": "value_error.missing"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/npssurvey/{applicationevent_key}/results": {
+      "post": {
+        "summary": "Get Results",
+        "description": "Returns the open feedback replies received in the given date range. Filter by stat_type to get only the replies of promoters, passives or detractors, and set return_phonenumber to include the sender's phone number.",
+        "operationId": "npsResults",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetResultsFilters"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsResponses"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The API key or the event key is not valid, or the results could not be fetched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Not found": {
+                    "value": {
+                      "error": "Not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "body",
+                        "from_date"
+                      ],
+                      "msg": "invalid datetime format",
+                      "type": "value_error.datetime"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/npssurvey/{applicationevent_key}/result": {
+      "post": {
+        "summary": "Get Result",
+        "description": "Same as Get Results, but returns only the replies from the given phonenumber.",
+        "operationId": "npsResult",
+        "parameters": [
+          {
+            "description": "Event specific key",
+            "required": true,
+            "schema": {
+              "title": "Applicationevent Key",
+              "type": "string",
+              "description": "Event specific key"
+            },
+            "name": "applicationevent_key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetResultFilters"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsResponses"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The Authorization header is missing or does not use the Bearer scheme.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Authorization header missing": {
+                    "value": {
+                      "detail": "Not authenticated"
+                    }
+                  },
+                  "Not a Bearer token": {
+                    "value": {
+                      "detail": "Invalid authentication credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. The API key or the event key is not valid, or the results could not be fetched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Not found": {
+                    "value": {
+                      "error": "Not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailErrorResponse"
+                },
+                "examples": {
+                  "Method Not Allowed": {
+                    "value": {
+                      "detail": "Method Not Allowed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                },
+                "example": {
+                  "detail": [
+                    {
+                      "loc": [
+                        "body",
+                        "phonenumber"
+                      ],
+                      "msg": "field required",
+                      "type": "value_error.missing"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddRecipients": {
+        "title": "AddRecipients",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "title": "Groups",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "List of group ids",
+            "example": [
+              1234,
+              5678
+            ]
+          },
+          "destinations": {
+            "title": "Destinations",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of destination phone numbers.\n\nCan be given in international or Finnish national format. The number is always converted to the international E.164 format (e.g. +358401234567). Using the international format with the + prefix and digits only is recommended.\n\nExamples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`, `040 123 4567`, `+358 40 123 4567`, `+46701234567`.\n\n- Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number invalid.\n- The length of 4\u201316 characters includes spaces and other separators.\n- A number starting with 0 without a country code is treated as a Finnish number. A number starting with another digit is treated as an international number that begins with the country code, so for example `401234567` is treated as `+401234567` (Romania), not as the Finnish number 040 123 4567.\n- Only the format of the number is checked, not whether the number exists.\n- Invalid numbers are listed in the errors of the response, recipients are added for the valid ones.",
+            "example": [
+              "+358401234567",
+              "+358451234567"
+            ]
+          }
+        }
+      },
+      "AddRecipientsError": {
+        "title": "Error",
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        }
+      },
+      "AddRecipientsHttp400Response": {
+        "title": "Error list",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            },
+            "example": [
+              {
+                "message": "Unable to validate Group ID:s: [9999]"
+              },
+              {
+                "message": "Invalid destination ['+35840123abc']"
+              }
+            ]
+          }
+        }
+      },
+      "DetailErrorResponse": {
+        "title": "Error detail",
+        "required": [
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string",
+            "description": "Error description"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "title": "Error message",
+        "required": [
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "error": {
+            "title": "Error",
+            "type": "string",
+            "description": "Error description"
+          }
+        }
+      },
+      "GetResultFilters": {
+        "title": "GetResultFilters",
+        "required": [
+          "phonenumber"
+        ],
+        "type": "object",
+        "properties": {
+          "from_date": {
+            "title": "From Date",
+            "type": "string",
+            "description": "The starting moment of the datetime range. Format: YYYY-MM-DD[T]HH:MM:SS.fffZ",
+            "format": "date-time",
+            "example": "2026-11-01T00:00:00.000Z"
+          },
+          "to_date": {
+            "title": "To Date",
+            "type": "string",
+            "description": "The ending moment of the datetime range. Format: YYYY-MM-DD[T]HH:MM:SS.fffZ",
+            "format": "date-time",
+            "example": "2026-11-30T23:59:59.999Z"
+          },
+          "stat_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatTypes"
+              }
+            ],
+            "description": "NPS Survey stat type",
+            "example": "PROMOTERS"
+          },
+          "return_phonenumber": {
+            "title": "Return Phonenumber",
+            "type": "boolean",
+            "description": "Specify if return value should include phonenumber",
+            "example": true
+          },
+          "phonenumber": {
+            "title": "Phonenumber",
+            "type": "string",
+            "description": "Phone number of the respondent whose replies are returned.\n\nCan be given in international or Finnish national format. The number is always converted to the international E.164 format (e.g. +358401234567). Using the international format with the + prefix and digits only is recommended.\n\nExamples of accepted values: `+358401234567`, `00358401234567`, `358401234567`, `0401234567`, `040 123 4567`, `+358 40 123 4567`, `+46701234567`.\n\n- Allowed characters are digits, `+`, space, `-`, `(`, `)` and `/`. Other characters make the number invalid.\n- The length of 4\u201316 characters includes spaces and other separators.\n- A number starting with 0 without a country code is treated as a Finnish number. A number starting with another digit is treated as an international number that begins with the country code, so for example `401234567` is treated as `+401234567` (Romania), not as the Finnish number 040 123 4567.\n- Only the format of the number is checked, not whether the number exists.\n- The replies are found regardless of the format the number is given in, for example `0401234567` and `+358401234567` return the same replies.",
+            "example": "+358401234567"
+          }
+        }
+      },
+      "GetResultsFilters": {
+        "title": "GetResultsFilters",
+        "type": "object",
+        "properties": {
+          "from_date": {
+            "title": "From Date",
+            "type": "string",
+            "description": "The starting moment of the datetime range. Format: YYYY-MM-DD[T]HH:MM:SS.fffZ",
+            "format": "date-time",
+            "example": "2026-11-01T00:00:00.000Z"
+          },
+          "to_date": {
+            "title": "To Date",
+            "type": "string",
+            "description": "The ending moment of the datetime range. Format: YYYY-MM-DD[T]HH:MM:SS.fffZ",
+            "format": "date-time",
+            "example": "2026-11-30T23:59:59.999Z"
+          },
+          "stat_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatTypes"
+              }
+            ],
+            "description": "NPS Survey stat type",
+            "example": "PROMOTERS"
+          },
+          "return_phonenumber": {
+            "title": "Return Phonenumber",
+            "type": "boolean",
+            "description": "Specify if return value should include phonenumber",
+            "example": true
+          }
+        }
+      },
+      "GetStatus": {
+        "title": "GetStatus",
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string",
+            "description": "NPS Survey event status",
+            "example": "RUNNING"
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "title": "HTTPValidationError",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "Http200Response": {
+        "title": "Success",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            }
+          }
+        }
+      },
+      "Http206Response": {
+        "title": "Partial success",
+        "type": "object",
+        "properties": {
+          "errors": {
+            "title": "Errors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddRecipientsError"
+            },
+            "example": [
+              {
+                "message": "Unable to validate Group ID:s: [9999]"
+              },
+              {
+                "message": "Invalid destination ['+35840123abc']"
+              }
+            ]
+          }
+        }
+      },
+      "NPSStatisticsResponse": {
+        "title": "NPSStatisticsResponse",
+        "required": [
+          "total_responses",
+          "count_detractors",
+          "count_passives",
+          "count_promoters",
+          "total_activation_messages",
+          "total_delivered_messages",
+          "total_open_feedback",
+          "resolutions_data"
+        ],
+        "type": "object",
+        "properties": {
+          "total_responses": {
+            "title": "Total Responses",
+            "type": "integer",
+            "example": 32
+          },
+          "count_detractors": {
+            "title": "Count Detractors",
+            "type": "integer",
+            "example": 5
+          },
+          "count_passives": {
+            "title": "Count Passives",
+            "type": "integer",
+            "example": 9
+          },
+          "count_promoters": {
+            "title": "Count Promoters",
+            "type": "integer",
+            "example": 18
+          },
+          "total_activation_messages": {
+            "title": "Total Activation Messages",
+            "type": "integer",
+            "example": 100
+          },
+          "total_delivered_messages": {
+            "title": "Total Delivered Messages",
+            "type": "integer",
+            "example": 98
+          },
+          "total_open_feedback": {
+            "title": "Total Open Feedback",
+            "type": "integer",
+            "example": 14
+          },
+          "NPS_INDEX": {
+            "title": "Nps Index",
+            "type": "integer",
+            "example": 40
+          },
+          "resolutions_data": {
+            "title": "Resolutions Data",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolutionDataItem"
+            },
+            "example": [
+              {
+                "valuedate": "2026-11-02",
+                "NOT_AVAILABLE": 0,
+                "PROMOTERS": 12,
+                "DETRACTORS": 3,
+                "PASSIVES": 5,
+                "NPS_INDEX": 45
+              },
+              {
+                "valuedate": "2026-11-03",
+                "NOT_AVAILABLE": 0,
+                "PROMOTERS": 6,
+                "DETRACTORS": 2,
+                "PASSIVES": 4,
+                "NPS_INDEX": 33
+              }
+            ]
+          }
+        }
+      },
+      "ResolutionDataItem": {
+        "title": "ResolutionDataItem",
+        "required": [
+          "valuedate",
+          "NOT_AVAILABLE",
+          "PROMOTERS",
+          "DETRACTORS",
+          "PASSIVES"
+        ],
+        "type": "object",
+        "properties": {
+          "valuedate": {
+            "title": "Valuedate",
+            "type": "string",
+            "example": "2026-11-02"
+          },
+          "NOT_AVAILABLE": {
+            "title": "Not Available",
+            "type": "integer",
+            "example": 0
+          },
+          "PROMOTERS": {
+            "title": "Promoters",
+            "type": "integer",
+            "example": 12
+          },
+          "DETRACTORS": {
+            "title": "Detractors",
+            "type": "integer",
+            "example": 3
+          },
+          "PASSIVES": {
+            "title": "Passives",
+            "type": "integer",
+            "example": 5
+          },
+          "NPS_INDEX": {
+            "title": "Nps Index",
+            "type": "integer",
+            "example": 45
+          }
+        }
+      },
+      "Resolutions": {
+        "title": "Resolutions",
+        "enum": [
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Yearly"
+        ],
+        "type": "string",
+        "description": "An enumeration."
+      },
+      "ResultResponse": {
+        "title": "ResultResponse",
+        "required": [
+          "feedback",
+          "receive_date"
+        ],
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "title": "Feedback",
+            "type": "string",
+            "description": "Open feedback",
+            "example": "Fast and friendly service, thank you!"
+          },
+          "receive_date": {
+            "title": "Receive Date",
+            "type": "string",
+            "description": "Reception date",
+            "format": "date-time",
+            "example": "2026-11-10T07:15:22+00:00"
+          },
+          "phonenumber": {
+            "title": "Phonenumber",
+            "type": "string",
+            "example": "+358401234567"
+          },
+          "applicationsession_id": {
+            "title": "Applicationsession Id",
+            "type": "string",
+            "example": "123456"
+          }
+        }
+      },
+      "ResultsResponses": {
+        "title": "ResultsResponses",
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "title": "Results",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultResponse"
+            },
+            "example": [
+              {
+                "feedback": "Fast and friendly service, thank you!",
+                "receive_date": "2026-11-10T07:15:22+00:00",
+                "phonenumber": "+358401234567",
+                "applicationsession_id": "123456"
+              },
+              {
+                "feedback": "Delivery took too long",
+                "receive_date": "2026-11-10T08:02:47+00:00",
+                "phonenumber": "+358451234567",
+                "applicationsession_id": "123457"
+              }
+            ]
+          }
+        }
+      },
+      "StatTypes": {
+        "title": "StatTypes",
+        "enum": [
+          "PROMOTERS",
+          "PASSIVES",
+          "DETRACTORS"
+        ],
+        "type": "string",
+        "description": "An enumeration."
+      },
+      "ValidationError": {
+        "title": "ValidationError",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

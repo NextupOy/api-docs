@@ -1,0 +1,144 @@
+openapi: 3.0.0
+info:
+  title: PULL Mode
+  version: 1.1.0
+  description: |
+    ## MO (Mobile Originated) messaging API PULL Mode
+
+    With this API you can fetch new MO messages. Once messages have been fetched they are marked as read and will not be returned in any upcoming requests
+  
+    ### Follow the steps below to start reading MO messages with PULL API:
+  
+    1. Login to Quriiri and navigate to **API** → **Route rules**.
+    
+    2. Create a new routing **SMS** → **HTTP (pull)**.
+    
+    3. Configure the SMS source as desired.
+    
+    4. Copy the API key to use in HTTP requests.
+    
+    5. See the detailed instructions for sending a GET request below.
+servers:
+  - url: https://example.com
+    description: |
+      Replace https://example.com with HTTP common API url from the UI - Message Router - Resources
+paths:
+  /mo1/:
+    get:
+      operationId: pullMessagesGet
+      summary: Pull messages
+      description: |
+        The pull mode returns messages in oldest first order. Implementations should not make parallel requests to the API using the same API key, otherwise it is possible that some messages are returned more than once.
+
+        When fewer than the maximum number of messages are present in the response (see the n parameter below), it means that no more messages are available. In these cases, implementations should pause for some time before making the next request. If it is important that messages are delivered as soon as possible, the push mode is a more appropriate choice than pull.
+      parameters:
+        - $ref: '#/components/parameters/ApiKeyHeader'
+        - $ref: '#/components/parameters/N'
+        - $ref: '#/components/parameters/ApiKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                x-examples:
+                  Example 1:
+                    errors:
+                      - message: <error message>
+                    warnings:
+                      - message: <warning message>
+                    messages:
+                      - sender: '+358500000002'
+                        sendertype: MSISDN
+                        destination: '+358400000001'
+                        text: 'H€llo, world!'
+                        sendtime: '2015-09-14T10:31:25Z'
+                        status: SENT
+                        statustime: '2015-09-14T10:31:25Z'
+                properties:
+                  errors:
+                    type: array
+                    description: 'An array of error objects, representing errors occurred while processing the request.'
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                  warnings:
+                    type: array
+                    description: 'An array of warning objects, representing warnings occurred while processing the request.'
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                  messages:
+                    type: array
+                    description: An array of message objects. Names and values for each object are the same as in the Message attributes table above.
+                    items:
+                      type: object
+                      properties:
+                        sender:
+                          type: string
+                        sendertype:
+                          type: string
+                        destination:
+                          type: string
+                        text:
+                          type: string
+                        sendtime:
+                          type: string
+                        status:
+                          type: string
+                          description: |
+                            Status | Description 
+                            -------|-------------
+                            CREATED| The message has been created and is being processed.
+                            SENT| The message has been sent to/from Quriiri.
+                            ACKED| The message is en route and has been acknowledged by a carrier.
+                            FAILED| The message failed to deliver.
+                            DELIVERED| The message has been delivered.
+                            UNKNOWN| The status of the message is not known.
+                            RETRY| The message delivery is being retried.
+                        statustime:
+                          type: string
+      security:
+        - ApiKeyAuth: []
+    parameters: []
+components:
+  parameters:
+    'N':
+      in: query
+      name: 'n'
+      required: false
+      schema:
+        type: integer
+        maximum: 100
+        minimum: 1
+        default: 10
+      description: 'Maximum number of messages to return in the response, 1..100, optional, default 10. Fewer than this number of messages may be returned if there are fewer than this number of messages available. When that happens, implementations should pause for some time before making the next request for messages.'
+    ApiKey:
+      in: query
+      name: apikey
+      required: false
+      schema:
+        type: string
+      description: The MO pull API key. Either this or the Authorization HTTP header must be set.
+    ApiKeyHeader:
+      in: header
+      name: Authorization
+      required: false
+      schema:
+        type: string
+        example: Bearer <apikey>
+      description: The MO pull API key. Either this or the apikey parameter must be set.
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: |
+        Quriiri HTTP pull MO API is available through HTTPS and HTTP. While plain unencrypted HTTP is an option, we strongly recommend using HTTPS and resort to HTTP only if HTTPS support is not available in the system to be interfaced with us.
+        All pull API requests must be authenticated. Authentication is based on API keys which can be managed in the Quriiri web UI. The API key must be sent with each request in one of the following:
+        In addition to the API key, access to the pull MO API can be restricted by IP addresses. These are configured in the Quriiri web UI.

@@ -1,0 +1,438 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Senderlist API",
+    "description": "Returns a list of authorized sender IDs or create new authorized sender ID requests",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "paths": {
+    "/v2/senderlist/": {
+      "get": {
+        "tags": [
+          "Senderlist"
+        ],
+        "summary": "Get sender list for a customer",
+        "operationId": "senderlistGet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenderlistResponse"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "authorized_sender_ids": [
+                        "auth_sender_1",
+                        "auth_sender_2",
+                        "..."
+                      ],
+                      "registered_sender_ids": [
+                        "reg_sender_1",
+                        "reg_sender_2",
+                        "..."
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/senderlist/requests/": {
+      "post": {
+        "tags": [
+          "Authorized Sender Id Requests"
+        ],
+        "summary": "Create a new authorized sender id request",
+        "operationId": "senderIdRequestPost",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_senderIdRequestPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizedSenderIdRestResponse"
+                },
+                "examples": {
+                  "Success": {
+                    "value": {
+                      "id": 1,
+                      "sender_id": "example",
+                      "company_name": "Example Sender Ltd.",
+                      "company_website": "website.com",
+                      "business_id": "1234567-A",
+                      "contact_name": "John Doe",
+                      "contact_email": "john.doe@email.com",
+                      "status": "PENDING",
+                      "contact_phone": "+358401234567",
+                      "reasons": [
+                        "RIGHT_TO_PHONE_NUM",
+                        "BUSINESS",
+                        "NAME_OR_TRADEMARK"
+                      ],
+                      "usages": [
+                        "TRUST_RELATED",
+                        "TRANSACTIONAL",
+                        "PROMOTIONAL"
+                      ],
+                      "reason_description": "description",
+                      "accepted_terms_and_conditions": true,
+                      "created": "2026-04-01T12:00:00.000000+00:00",
+                      "attachments": [
+                        "file_1.jpg",
+                        "file_2.pdf"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Bad Request": {
+                    "value": {
+                      "detail": {
+                        "errors": {
+                          "<Error subject>": [
+                            "<Error description>"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthorizedSenderIdRestResponse": {
+        "title": "AuthorizedSenderIdRestResponse",
+        "required": [
+          "id",
+          "sender_id",
+          "company_name",
+          "company_website",
+          "business_id",
+          "contact_name",
+          "contact_email",
+          "contact_phone",
+          "reasons",
+          "usages",
+          "reason_description",
+          "attachments",
+          "accepted_terms_and_conditions",
+          "created"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "sender_id": {
+            "title": "Sender Id",
+            "type": "string"
+          },
+          "company_name": {
+            "title": "Company Name",
+            "type": "string"
+          },
+          "company_website": {
+            "title": "Company Website",
+            "type": "string"
+          },
+          "business_id": {
+            "title": "Business Id",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_email": {
+            "title": "Contact Email",
+            "type": "string",
+            "format": "email"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderIdRequestReason"
+            }
+          },
+          "usages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderIdRequestUsage"
+            }
+          },
+          "status": {
+            "title": "Status",
+            "type": "string",
+            "default": "PENDING"
+          },
+          "reason_description": {
+            "title": "Reason Description",
+            "type": "string"
+          },
+          "attachments": {
+            "title": "Attachments",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accepted_terms_and_conditions": {
+            "title": "Accepted Terms And Conditions",
+            "type": "boolean"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Body_senderIdRequestPost": {
+        "title": "Body_senderIdRequestPost",
+        "required": [
+          "sender_id",
+          "company_name",
+          "company_website",
+          "business_id",
+          "contact_name",
+          "contact_email",
+          "contact_phone",
+          "reason",
+          "usage",
+          "accepted_terms_and_conditions"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "default": []
+          },
+          "sender_id": {
+            "title": "Sender Id",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "company_name": {
+            "title": "Company Name",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "company_website": {
+            "title": "Company Website",
+            "maxLength": 128,
+            "type": "string"
+          },
+          "business_id": {
+            "title": "Business Id",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "contact_email": {
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "contact_phone": {
+            "title": "Contact Phone",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "reason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderIdRequestReason"
+            }
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderIdRequestUsage"
+            }
+          },
+          "reason_description": {
+            "title": "Reason Description",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "accepted_terms_and_conditions": {
+            "title": "Accepted Terms And Conditions",
+            "type": "boolean"
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "title": "HTTPValidationError",
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "SenderIdRequestReason": {
+        "title": "SenderIdRequestReason",
+        "enum": [
+          "NAME_OR_TRADEMARK",
+          "BUSINESS",
+          "RIGHT_TO_PHONE_NUM"
+        ],
+        "type": "string",
+        "description": "An enumeration."
+      },
+      "SenderIdRequestUsage": {
+        "title": "SenderIdRequestUsage",
+        "enum": [
+          "TRUST_RELATED",
+          "TRANSACTIONAL",
+          "PROMOTIONAL"
+        ],
+        "type": "string",
+        "description": "An enumeration."
+      },
+      "SenderlistResponse": {
+        "title": "SenderlistResponse",
+        "required": [
+          "authorized_sender_ids",
+          "registered_sender_ids"
+        ],
+        "type": "object",
+        "properties": {
+          "authorized_sender_ids": {
+            "title": "Authorized Sender Ids",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "registered_sender_ids": {
+            "title": "Registered Sender Ids",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "title": "ValidationError",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "loc": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
