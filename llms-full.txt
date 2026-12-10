@@ -204,15 +204,41 @@ Example (Failed due to filtering):
 }
 ```
 
-Example (Error when quota exceeded):
+Example (Message sent containing non-GSM characters, when routing has unicode stripping enabled):
 
 ```json
 {
-  "messages": {},
-  "warnings": [],
-  "errors": [
+  "messages": {
+    "+358123455678": {
+      "status": "CREATED",
+      "converted": "+358123455678",
+      "messageid": "cmg6m3d290000jc85jk8a0816"
+    }
+  },
+  "errors": [],
+  "warnings": [
     {
-      "message": "quota exceeded"
+      "message": "stripped <count> non-GSM character(s) from message body"
+    }
+  ]
+}
+```
+
+Example (Message sent using personalisation containing non-GSM characters, when routing has unicode stripping enabled):
+
+```json
+{
+  "messages": {
+    "+358123455678": {
+      "status": "CREATED",
+      "converted": "+358123455678",
+      "messageid": "cmg6m3d290000jc85jk8a0816"
+    }
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "message": "stripped non-GSM characters from <count> personalised message(s)"
     }
   ]
 }
@@ -226,6 +252,8 @@ A value of type string.
 
 Content type: `application/json`
 
+- `warnings` (array of object (Error))
+- `warnings[].message` (string, required)
 - `errors` (array of object (Error))
 - `errors[].message` (string, required)
 
@@ -243,6 +271,24 @@ Example (Error when sending message using an unauthorized sender):
 }
 ```
 
+Example (Message body contained only non-GSM characters, when routing has unicode stripping enabled):
+
+```json
+{
+  "errors": [
+    {
+      "message": "message body missing"
+    }
+  ],
+  "warnings": [
+    {
+      "message": "stripped <count> non-GSM character(s) from message body"
+    }
+  ],
+  "messages": {}
+}
+```
+
 Content type: `text/plain`
 
 A value of type string.
@@ -251,8 +297,24 @@ A value of type string.
 
 Content type: `application/json`
 
+- `warnings` (array of object (Error))
+- `warnings[].message` (string, required)
 - `errors` (array of object (Error))
 - `errors[].message` (string, required)
+
+Example (Error when quota exceeded):
+
+```json
+{
+  "messages": {},
+  "warnings": [],
+  "errors": [
+    {
+      "message": "quota exceeded"
+    }
+  ]
+}
+```
 
 Content type: `text/plain`
 
@@ -364,6 +426,28 @@ Content type: `text/plain`
 
 A value of type string.
 
+Example (Successfully created message that will be sent to user):
+
+```text
++358401234567: +358401234567 CREATED cmnsm2zni0001ptbledluhmh4
+
+```
+
+Example (Failed due to filtering):
+
+```text
+358invalidnumber: 358invalidnumber FAILED INVALID
+
+```
+
+Example (Message sent containing non-GSM characters, when routing has unicode stripping enabled):
+
+```text
+warning: stripped <count> non-GSM character(s) from message body
++358123456789: +358123456789 CREATED cmnsm2zni0001ptbledluhmh4
+
+```
+
 Content type: `application/json`
 
 - `messages` (array of object (MessageInApiResponse))
@@ -391,6 +475,8 @@ error: Unauthorized sender ID, message is not sent. Sender <sender_name>
 
 Content type: `application/json`
 
+- `warnings` (array of object (Error))
+- `warnings[].message` (string, required)
 - `errors` (array of object (Error))
 - `errors[].message` (string, required)
 
@@ -408,11 +494,36 @@ Example (Error when sending message using an unauthorized sender):
 }
 ```
 
+Example (Message body contained only non-GSM characters, when routing has unicode stripping enabled):
+
+```json
+{
+  "errors": [
+    {
+      "message": "message body missing"
+    }
+  ],
+  "warnings": [
+    {
+      "message": "stripped <count> non-GSM character(s) from message body"
+    }
+  ],
+  "messages": {}
+}
+```
+
 #### `403`: Forbidden
 
 Content type: `text/plain`
 
 A value of type string.
+
+Example (Error when quota exceeded):
+
+```text
+error: quota exceeded
+
+```
 
 Content type: `application/json`
 
@@ -517,6 +628,8 @@ A value of type string. Example: `error: <error message> <...possibly more error
 
 Content type: `application/json`
 
+- `warnings` (array of object (Error))
+- `warnings[].message` (string, required)
 - `errors` (array of object (Error))
 - `errors[].message` (string, required)
 

@@ -70,13 +70,28 @@ paths:
                         converted: '+358invalidnumber'
                     warnings: []
                     errors: []
-                Error:
-                  summary: Error when quota exceeded
+                StrippedUnicode:
+                  summary: Message sent containing non-GSM characters, when routing has unicode stripping enabled
                   value:
-                    messages: {}
-                    warnings: []
-                    errors:
-                      - message: "quota exceeded"
+                    messages:
+                      '+358123455678':
+                        status: CREATED
+                        converted: '+358123455678'
+                        messageid: cmg6m3d290000jc85jk8a0816
+                    errors: []
+                    warnings:
+                      - message: "stripped <count> non-GSM character(s) from message body"
+                StrippedUnicodePersonalised:
+                  summary: Message sent using personalisation containing non-GSM characters, when routing has unicode stripping enabled
+                  value:
+                    messages:
+                      '+358123455678':
+                        status: CREATED
+                        converted: '+358123455678'
+                        messageid: cmg6m3d290000jc85jk8a0816
+                    errors: [ ]
+                    warnings:
+                      - message: "stripped non-GSM characters from <count> personalised message(s)"
 
               schema:
                 type: object
@@ -101,6 +116,17 @@ paths:
           description: Bad request
           content:
             application/json:
+              schema:
+                type: object
+                properties:
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
               examples:
                 UnauthorizedSender:
                   summary: Error when sending message using an unauthorized sender
@@ -109,13 +135,14 @@ paths:
                       - message: "Unauthorized sender ID, message is not sent. Sender <sender_name>"
                     warnings: []
                     messages: {}
-              schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Error'
+                StrippedUnicodeEmptyBody:
+                  summary: Message body contained only non-GSM characters, when routing has unicode stripping enabled
+                  value:
+                    errors:
+                      - message: "message body missing"
+                    warnings:
+                      - message: "stripped <count> non-GSM character(s) from message body"
+                    messages: {}
             text/plain:
               schema:
                 $ref: '#/components/schemas/PlainTextResponse'
@@ -126,10 +153,22 @@ paths:
               schema:
                 type: object
                 properties:
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
                   errors:
                     type: array
                     items:
                       $ref: '#/components/schemas/Error'
+              examples:
+                Error:
+                  summary: Error when quota exceeded
+                  value:
+                    messages: {}
+                    warnings: []
+                    errors:
+                      - message: "quota exceeded"
             text/plain:
               schema:
                 $ref: '#/components/schemas/PlainTextResponse'
@@ -217,6 +256,20 @@ paths:
           description: Request processed
           content:
             text/plain:
+              examples:
+                Success:
+                  summary: Successfully created message that will be sent to user
+                  value: |
+                    +358401234567: +358401234567 CREATED cmnsm2zni0001ptbledluhmh4
+                Failed:
+                  summary: Failed due to filtering
+                  value: |
+                    358invalidnumber: 358invalidnumber FAILED INVALID
+                StrippedUnicode:
+                  summary: Message sent containing non-GSM characters, when routing has unicode stripping enabled
+                  value: |
+                    warning: stripped <count> non-GSM character(s) from message body
+                    +358123456789: +358123456789 CREATED cmnsm2zni0001ptbledluhmh4
               schema:
                 $ref: '#/components/schemas/PlainTextResponse'
             application/json:
@@ -247,6 +300,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlainTextResponse'
             application/json:
+              schema:
+                type: object
+                properties:
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
               examples:
                 UnauthorizedSender:
                   summary: Error when sending message using an unauthorized sender
@@ -255,17 +319,23 @@ paths:
                       - message: "Unauthorized sender ID, message is not sent. Sender <sender_name>"
                     warnings: []
                     messages: {}
-              schema:
-                type: object
-                properties:
-                  errors:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Error'
+                StrippedUnicodeEmptyBody:
+                  summary: Message body contained only non-GSM characters, when routing has unicode stripping enabled
+                  value:
+                    errors:
+                      - message: "message body missing"
+                    warnings:
+                      - message: "stripped <count> non-GSM character(s) from message body"
+                    messages: {}
         '403':
           description: Forbidden
           content:
             text/plain:
+              examples:
+                Error:
+                  summary: Error when quota exceeded
+                  value: |
+                    error: quota exceeded
               schema:
                 $ref: '#/components/schemas/PlainTextResponse'
             application/json:
@@ -377,6 +447,10 @@ paths:
               schema:
                 type: object
                 properties:
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Error'
                   errors:
                     type: array
                     items:
